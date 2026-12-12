@@ -1,0 +1,11 @@
+Package: com.axs.alertglow
+Name: 弹窗美化
+Version: 5.2.0
+Architecture: iphoneos-arm
+Description: 统一系统弹窗的圆角、毛玻璃与动画
+Maintainer: Axs
+Author: Axs
+Section: Axs-Tweaks
+Depends: mobilesubstrate, preferenceloader
+Icon: https://axs66.github.io/pro/icon/alertglow.png
+Sileodepiction: https://axs66.github.io/pro/sileodepiction/alertglow/js.json
