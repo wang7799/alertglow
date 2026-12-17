@@ -115,3 +115,10 @@ jobs:
           tag_name: v${{ needs.build.outputs.package_version }}
           name: "弹窗美化 v${{ needs.build.outputs.package_version }}"
           files: ./debs/*.deb
+          body: |
+            由 GitHub Actions CI 自动构建（Theos · macos-15），未经真机/真实 iOS 环境验证。
+
+            - 包含 rootless 与 roothide 两种变体的 .deb。
+            - 依赖：mobilesubstrate、preferenceloader。
+            - roothide 变体使用 jbroot 相对路径（/Library/...），roothide 安装于随机 jbroot 下，这是其标准布局。
+            - 当前钩子为占位实现，暂无实际美化效果。
