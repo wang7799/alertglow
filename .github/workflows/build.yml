@@ -24,7 +24,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - build_variant: rootful
           - build_variant: rootless
           - build_variant: roothide
 
@@ -40,7 +39,7 @@ jobs:
       - name: Checkout Theos
         uses: actions/checkout@v4
         with:
-          repository: ${{ matrix.build_variant == 'rootful' && 'theos/theos' || 'roothide/theos' }}
+          repository: roothide/theos
           path: theos-${{ matrix.build_variant }}
           submodules: recursive
 
