@@ -13,7 +13,6 @@ permissions:
 env:
   HOMEBREW_NO_AUTO_UPDATE: 1
   HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
-  THEOS: ${{ github.workspace }}/theos-roothide
 
 jobs:
   build:
@@ -25,9 +24,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # - build_variant: rootful
+          - build_variant: rootful
           - build_variant: rootless
-          # - build_variant: roothide
+          - build_variant: roothide
 
     steps:
       - name: Setup Xcode
@@ -38,10 +37,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Checkout Theos
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.build_variant == 'rootful' && 'theos/theos' || 'roothide/theos' }}
+          path: theos-${{ matrix.build_variant }}
+          submodules: recursive
+
       - name: Setup Environment
         run: |
-          echo "$THEOS/bin" >> "$GITHUB_PATH"
-          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+          THEOS_PATH="$GITHUB_WORKSPACE/theos-${{ matrix.build_variant }}"
+          echo "$THEOS_PATH/bin" >> "$GITHUB_PATH"
+          echo "THEOS=$THEOS_PATH" >> "$GITHUB_ENV"
           echo "THEOS_IGNORE_PARALLEL_BUILDING_NOTICE=yes" >> "$HOME/.theosrc"
 
       - name: Bump Package Version
@@ -51,13 +58,6 @@ jobs:
           echo "Using version: $VERSION"
           sed -i '' "s/^Version: .*/Version: ${VERSION}/" control
           echo "package_version=${VERSION}" >> "$GITHUB_OUTPUT"
-
-      - name: Checkout Theos (RootHide)
-        uses: actions/checkout@v4
-        with:
-          repository: roothide/theos
-          path: theos-roothide
-          submodules: recursive
 
       - name: Install iOS SDK (iPhoneOS16.5)
         run: |
@@ -92,11 +92,24 @@ jobs:
           path: ./packages/*.deb
           if-no-files-found: error
 
+  release:
+    name: Release
+    needs: build
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+
+    steps:
+      - name: Download Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: packages-*
+          path: ./debs
+          merge-multiple: true
+
       - name: Create Release
-        if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           token: ${{ github.token }}
-          tag_name: v${{ steps.bump.outputs.package_version }}
-          name: "弹窗美化 v${{ steps.bump.outputs.package_version }}"
-          files: ./packages/*.deb
+          tag_name: v${{ needs.build.outputs.package_version }}
+          name: "弹窗美化 v${{ needs.build.outputs.package_version }}"
+          files: ./debs/*.deb
