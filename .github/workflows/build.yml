@@ -81,6 +81,9 @@ jobs:
       - name: Build Package
         run: |
           sh build.sh "${{ matrix.build_variant }}"
+          for f in ./packages/*.deb; do
+            mv "$f" "./packages/$(basename "$f" .deb)-${{ matrix.build_variant }}.deb"
+          done
           echo "=== .deb files ==="
           find ./packages -name "*.deb" -type f
 
